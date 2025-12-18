@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "142723255528",
+    "firebase_url": "https://studenthub-6db08-default-rtdb.firebaseio.com",
+    "project_id": "studenthub-6db08",
+    "storage_bucket": "studenthub-6db08.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:142723255528:android:4625bbd06faa8c7a180d5d",
+        "android_client_info": {
+          "package_name": "com.example.studenthub"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCj-36VOp8NYKc-TTn0WoGYrvUeSLt-NyQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
