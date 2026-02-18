@@ -14,8 +14,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -64,21 +62,28 @@ fun RegisterBody() {
     val context = LocalContext.current
     val activity = context as Activity?
 
-    // Blue color matching the design
     val primaryBlue = Color(0xFF0052CC)
 
-    // Date Picker setup
+    // ✅ Calculate max date allowed (must be at least 8 years old)
     val calendar = Calendar.getInstance()
+    val maxDateCalendar = Calendar.getInstance().apply {
+        add(Calendar.YEAR, -8) // go back 8 years from today
+    }
+
     val datePicker = remember {
         DatePickerDialog(
             context,
             { _, year, month, dayOfMonth ->
                 selectedDate = "$dayOfMonth/${month + 1}/$year"
             },
-            calendar.get(Calendar.YEAR),
-            calendar.get(Calendar.MONTH),
-            calendar.get(Calendar.DAY_OF_MONTH)
-        )
+
+            maxDateCalendar.get(Calendar.YEAR),
+            maxDateCalendar.get(Calendar.MONTH),
+            maxDateCalendar.get(Calendar.DAY_OF_MONTH)
+        ).apply {
+
+            datePicker.maxDate = maxDateCalendar.timeInMillis
+        }
     }
 
     Column(
@@ -87,7 +92,7 @@ fun RegisterBody() {
             .background(Color(0xFFF5F5F5))
             .verticalScroll(rememberScrollState())
     ) {
-        // Top Blue Header with title (back button removed)
+        // Top Blue Header
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -97,9 +102,7 @@ fun RegisterBody() {
                 )
                 .padding(top = 40.dp, bottom = 24.dp, start = 24.dp, end = 24.dp)
         ) {
-            Column(
-                modifier = Modifier.fillMaxWidth()
-            ) {
+            Column(modifier = Modifier.fillMaxWidth()) {
                 Text(
                     text = "StudentHub",
                     style = TextStyle(
@@ -120,7 +123,7 @@ fun RegisterBody() {
             }
         }
 
-        // White Card Container
+        // White Card
         Card(
             modifier = Modifier
                 .fillMaxWidth()
@@ -138,7 +141,6 @@ fun RegisterBody() {
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                // First Name Field
                 ModernTextField(
                     label = "First name",
                     value = firstName,
@@ -148,7 +150,6 @@ fun RegisterBody() {
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // Last Name Field
                 ModernTextField(
                     label = "Last name",
                     value = lastName,
@@ -158,7 +159,6 @@ fun RegisterBody() {
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // Email Field
                 ModernTextField(
                     label = "Email",
                     value = email,
@@ -195,6 +195,12 @@ fun RegisterBody() {
                             disabledTextColor = Color.Black
                         )
                     )
+                    Text(
+                        text = "Must be at least 8 years old",
+                        fontSize = 11.sp,
+                        color = Color.Gray,
+                        modifier = Modifier.padding(top = 4.dp, start = 4.dp)
+                    )
                 }
 
                 Spacer(modifier = Modifier.height(16.dp))
@@ -211,21 +217,15 @@ fun RegisterBody() {
                     OutlinedTextField(
                         value = password,
                         onValueChange = { password = it },
-                        placeholder = {
-                            Text("••••••••", color = Color.LightGray)
-                        },
+                        placeholder = { Text("••••••••", color = Color.LightGray) },
                         visualTransformation = if (passwordVisible)
-                            VisualTransformation.None
-                        else
-                            PasswordVisualTransformation(),
+                            VisualTransformation.None else PasswordVisualTransformation(),
                         trailingIcon = {
                             IconButton(onClick = { passwordVisible = !passwordVisible }) {
                                 Icon(
                                     painter = painterResource(
-                                        if (passwordVisible)
-                                            R.drawable.baseline_visibility_off_24
-                                        else
-                                            R.drawable.baseline_visibility_24
+                                        if (passwordVisible) R.drawable.baseline_visibility_off_24
+                                        else R.drawable.baseline_visibility_24
                                     ),
                                     contentDescription = null,
                                     tint = Color.Gray
@@ -255,21 +255,15 @@ fun RegisterBody() {
                     OutlinedTextField(
                         value = confirmPassword,
                         onValueChange = { confirmPassword = it },
-                        placeholder = {
-                            Text("••••••••", color = Color.LightGray)
-                        },
+                        placeholder = { Text("••••••••", color = Color.LightGray) },
                         visualTransformation = if (confirmPasswordVisible)
-                            VisualTransformation.None
-                        else
-                            PasswordVisualTransformation(),
+                            VisualTransformation.None else PasswordVisualTransformation(),
                         trailingIcon = {
                             IconButton(onClick = { confirmPasswordVisible = !confirmPasswordVisible }) {
                                 Icon(
                                     painter = painterResource(
-                                        if (confirmPasswordVisible)
-                                            R.drawable.baseline_visibility_off_24
-                                        else
-                                            R.drawable.baseline_visibility_24
+                                        if (confirmPasswordVisible) R.drawable.baseline_visibility_off_24
+                                        else R.drawable.baseline_visibility_24
                                     ),
                                     contentDescription = null,
                                     tint = Color.Gray
@@ -292,32 +286,16 @@ fun RegisterBody() {
                     onClick = {
                         when {
                             firstName.isEmpty() || lastName.isEmpty() || email.isEmpty() -> {
-                                Toast.makeText(
-                                    context,
-                                    "Please fill all fields",
-                                    Toast.LENGTH_SHORT
-                                ).show()
+                                Toast.makeText(context, "Please fill all fields", Toast.LENGTH_SHORT).show()
                             }
                             selectedDate.isEmpty() -> {
-                                Toast.makeText(
-                                    context,
-                                    "Please select date of birth",
-                                    Toast.LENGTH_SHORT
-                                ).show()
+                                Toast.makeText(context, "Please select date of birth", Toast.LENGTH_SHORT).show()
                             }
                             password.isEmpty() -> {
-                                Toast.makeText(
-                                    context,
-                                    "Please enter password",
-                                    Toast.LENGTH_SHORT
-                                ).show()
+                                Toast.makeText(context, "Please enter password", Toast.LENGTH_SHORT).show()
                             }
                             password != confirmPassword -> {
-                                Toast.makeText(
-                                    context,
-                                    "Passwords do not match",
-                                    Toast.LENGTH_SHORT
-                                ).show()
+                                Toast.makeText(context, "Passwords do not match", Toast.LENGTH_SHORT).show()
                             }
                             else -> {
                                 userViewModel.register(email, password) { success, message, userId ->
@@ -330,14 +308,9 @@ fun RegisterBody() {
                                             dob = selectedDate,
                                             email = email
                                         )
-
                                         userViewModel.addUserToDatabase(userId, user) { s, msg ->
                                             if (s) {
-                                                Toast.makeText(
-                                                    context,
-                                                    "Registration Successful",
-                                                    Toast.LENGTH_SHORT
-                                                ).show()
+                                                Toast.makeText(context, "Registration Successful", Toast.LENGTH_SHORT).show()
                                                 activity?.finish()
                                             } else {
                                                 Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
@@ -353,36 +326,23 @@ fun RegisterBody() {
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(50.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = primaryBlue
-                    ),
+                    colors = ButtonDefaults.buttonColors(containerColor = primaryBlue),
                     shape = RoundedCornerShape(8.dp)
                 ) {
-                    Text(
-                        "Sign Up",
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = Color.White
-                    )
+                    Text("Sign Up", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
                 }
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // Login Link
                 Row {
-                    Text(
-                        "Have A Account? ",
-                        color = Color.Gray,
-                        fontSize = 14.sp
-                    )
+                    Text("Have A Account? ", color = Color.Gray, fontSize = 14.sp)
                     Text(
                         "Login.",
                         color = primaryBlue,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.clickable {
-                            val intent = Intent(context, LoginActivity::class.java)
-                            context.startActivity(intent)
+                            context.startActivity(Intent(context, LoginActivity::class.java))
                             activity?.finish()
                         }
                     )
@@ -412,9 +372,7 @@ fun ModernTextField(
         OutlinedTextField(
             value = value,
             onValueChange = onValueChange,
-            placeholder = {
-                Text(placeholder, color = Color.LightGray)
-            },
+            placeholder = { Text(placeholder, color = Color.LightGray) },
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(8.dp),
             colors = OutlinedTextFieldDefaults.colors(

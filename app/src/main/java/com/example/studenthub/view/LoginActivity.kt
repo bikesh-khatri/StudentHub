@@ -3,6 +3,8 @@ package com.example.studenthub.view
 import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -17,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -30,20 +33,23 @@ import com.example.studenthub.repository.UserRepoImpl
 import com.example.studenthub.viewModel.UserViewModel
 
 class LoginActivity : ComponentActivity() {
+
+    var viewModel: UserViewModel by mutableStateOf(UserViewModel(UserRepoImpl()))
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            LoginBody()
+            LoginBody(viewModel = viewModel)
         }
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LoginBody() {
-    val userViewModel = UserViewModel(UserRepoImpl())
-
+fun LoginBody(
+    viewModel: UserViewModel = UserViewModel(UserRepoImpl())
+) {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }
@@ -51,7 +57,6 @@ fun LoginBody() {
     val context = LocalContext.current
     val activity = context as Activity?
 
-    // Blue color matching the design
     val primaryBlue = Color(0xFF0052CC)
 
     Column(
@@ -59,7 +64,6 @@ fun LoginBody() {
             .fillMaxSize()
             .background(Color(0xFFF5F5F5))
     ) {
-        // Top Blue Header
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -93,7 +97,6 @@ fun LoginBody() {
             }
         }
 
-        // White Card Container
         Card(
             modifier = Modifier
                 .fillMaxWidth()
@@ -108,10 +111,8 @@ fun LoginBody() {
                     .padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // Email Field
                 Column(modifier = Modifier.fillMaxWidth()) {
                     Text(
                         text = "Email",
@@ -123,10 +124,8 @@ fun LoginBody() {
                     OutlinedTextField(
                         value = email,
                         onValueChange = { email = it },
-                        placeholder = {
-                            Text("john@place.com", color = Color.LightGray)
-                        },
-                        modifier = Modifier.fillMaxWidth(),
+                        placeholder = { Text("john@place.com", color = Color.LightGray) },
+                        modifier = Modifier.fillMaxWidth().testTag("emailField"),
                         shape = RoundedCornerShape(8.dp),
                         colors = OutlinedTextFieldDefaults.colors(
                             unfocusedBorderColor = Color(0xFFE0E0E0),
@@ -137,7 +136,6 @@ fun LoginBody() {
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // Password Field
                 Column(modifier = Modifier.fillMaxWidth()) {
                     Text(
                         text = "Password",
@@ -149,28 +147,21 @@ fun LoginBody() {
                     OutlinedTextField(
                         value = password,
                         onValueChange = { password = it },
-                        placeholder = {
-                            Text("••••••••", color = Color.LightGray)
-                        },
-                        visualTransformation = if (passwordVisible)
-                            VisualTransformation.None
-                        else
-                            PasswordVisualTransformation(),
+                        placeholder = { Text("••••••••", color = Color.LightGray) },
+                        visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                         trailingIcon = {
                             IconButton(onClick = { passwordVisible = !passwordVisible }) {
                                 Icon(
                                     painter = painterResource(
-                                        if (passwordVisible)
-                                            R.drawable.baseline_visibility_off_24
-                                        else
-                                            R.drawable.baseline_visibility_24
+                                        if (passwordVisible) R.drawable.baseline_visibility_off_24
+                                        else R.drawable.baseline_visibility_24
                                     ),
                                     contentDescription = null,
                                     tint = Color.Gray
                                 )
                             }
                         },
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().testTag("passwordField"),
                         shape = RoundedCornerShape(8.dp),
                         colors = OutlinedTextFieldDefaults.colors(
                             unfocusedBorderColor = Color(0xFFE0E0E0),
@@ -181,90 +172,60 @@ fun LoginBody() {
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                // Forgot Password Link
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End
-                ) {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                     Text(
                         "Forgot Password?",
                         color = primaryBlue,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Medium,
                         modifier = Modifier.clickable {
-                            val intent = Intent(context, ForgotPasswordActivity::class.java)
-                            context.startActivity(intent)
+                            context.startActivity(Intent(context, ForgotPasswordActivity::class.java))
                         }
                     )
                 }
 
                 Spacer(modifier = Modifier.height(24.dp))
 
-                // Login Button
                 Button(
                     onClick = {
                         if (email.isEmpty() || password.isEmpty()) {
-                            Toast.makeText(
-                                context,
-                                "Please enter all fields",
-                                Toast.LENGTH_SHORT
-                            ).show()
+                            Toast.makeText(context, "Please enter all fields", Toast.LENGTH_SHORT).show()
                         } else {
-                            userViewModel.login(email, password) { success, message ->
+                            viewModel.login(email, password) { success, message ->
                                 if (success) {
-                                    Toast.makeText(
-                                        context,
-                                        "Login Successful",
-                                        Toast.LENGTH_SHORT
-                                    ).show()
-                                    val intent = Intent(context, DashboardActivity::class.java)
-                                    intent.putExtra("USER_EMAIL", email)
-                                    context.startActivity(intent)
-                                    activity?.finish()
+                                    Toast.makeText(context, "Login Successful", Toast.LENGTH_SHORT).show()
+                                    context.startActivity(Intent(context, DashboardActivity::class.java))
+                                    // ★ Show Dashboard for 3 seconds before closing Login
+                                    Handler(Looper.getMainLooper()).postDelayed({
+                                        activity?.finish()
+                                    }, 3000)
                                 } else {
-                                    Toast.makeText(
-                                        context,
-                                        "Invalid credentials",
-                                        Toast.LENGTH_SHORT
-                                    ).show()
+                                    Toast.makeText(context, "Invalid credentials", Toast.LENGTH_SHORT).show()
                                 }
                             }
                         }
                     },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(50.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = primaryBlue
-                    ),
+                    modifier = Modifier.fillMaxWidth().height(50.dp).testTag("LoginButton"),
+                    colors = ButtonDefaults.buttonColors(containerColor = primaryBlue),
                     shape = RoundedCornerShape(8.dp)
                 ) {
-                    Text(
-                        "Login",
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = Color.White
-                    )
+                    Text("Login", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
                 }
 
                 Spacer(modifier = Modifier.height(24.dp))
 
-                // Sign Up Link
                 Row {
-                    Text(
-                        "Don't Have Any Account? ",
-                        color = Color.Gray,
-                        fontSize = 14.sp
-                    )
+                    Text("Don't Have Any Account? ", color = Color.Gray, fontSize = 14.sp)
                     Text(
                         "Sign Up",
                         color = primaryBlue,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.clickable {
-                            val intent = Intent(context, RegistrationActivity::class.java)
-                            context.startActivity(intent)
-                        }
+                        modifier = Modifier
+                            .clickable {
+                                context.startActivity(Intent(context, RegistrationActivity::class.java))
+                            }
+                            .testTag("goToRegister")
                     )
                 }
 
