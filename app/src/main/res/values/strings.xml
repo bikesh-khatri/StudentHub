@@ -6,4 +6,9 @@
     <string name="title_activity_dashboard">DashboardActivity</string>
     <string name="title_activity_forget_password">ForgetPasswordActivity</string>
     <string name="title_activity_splash">SplashActivity</string>
+    <string name="title_activity_main">MainActivity</string>
+    <string name="title_activity_add_book">AddBookActivity</string>
+    <string name="title_activity_assignment">AssignmentActivity</string>
+    <string name="title_activity_book_activity.kt">BookActivity.kt</string>
+    <string name="title_activity_book">BookActivity</string>
 </resources>
